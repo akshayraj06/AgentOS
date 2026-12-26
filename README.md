@@ -17,9 +17,11 @@
 [![Celery](https://img.shields.io/badge/Celery-5.7-37814A?style=for-the-badge&logo=celery&logoColor=white)](https://docs.celeryq.dev/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 
-[Architecture](#-high-level-system-architecture) · [Agents](#-multi-agent-workflow) · [HITL](#-human-in-the-loop-approval-workflow) · [Security](#-authentication--security-architecture) · [Quick Start](#-installation--local-setup) · [Deployment](DEPLOYMENT.md)
+[Developer Overview PDF](docs/AgentOS_Developer_Overview.pdf) · [Architecture](#-high-level-system-architecture) · [Agents](#-multi-agent-workflow) · [HITL](#-human-in-the-loop-approval-workflow) · [Security](#-authentication--security-architecture) · [Quick Start](#-installation--local-setup) · [Deployment](DEPLOYMENT.md)
 
 </div>
+
+> **New here?** Read the 6-page **[AgentOS Developer Overview (PDF)](docs/AgentOS_Developer_Overview.pdf)** for a concise visual guide to architecture, APIs, security, local setup, testing, and Docker deployment.
 
 ---
 
