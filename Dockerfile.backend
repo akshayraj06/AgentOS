@@ -1,0 +1,35 @@
+# AgentOS Backend Production Image (FastAPI & Celery Worker)
+# Do NOT copy .env, secrets, virtual environments, or local databases into the image.
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    APP_ENV=production
+
+WORKDIR /app
+
+# Create non-root runtime user and writable ChromaDB directory
+RUN groupadd --system agentos \
+    && useradd --system --gid agentos --create-home --home-dir /home/agentos agentos \
+    && mkdir -p /app/data/chroma_db \
+    && chown -R agentos:agentos /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY --chown=agentos:agentos backend ./backend
+COPY --chown=agentos:agentos scripts ./scripts
+COPY --chown=agentos:agentos alembic.ini ./alembic.ini
+COPY --chown=agentos:agentos alembic ./alembic
+
+USER agentos
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

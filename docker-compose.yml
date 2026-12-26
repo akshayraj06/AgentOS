@@ -1,0 +1,145 @@
+# Isolated AgentOS Deployment Stack (Phase 10.13 Stage C)
+#
+# IMPORTANT ISOLATION GUARANTEES:
+# - Uses completely distinct container names, network, and named volumes.
+# - Does NOT touch or attach to existing local containers (`n8n`,
+#   `horology-postgres`, `agentos-redis`).
+# - Default host port is 18080 to avoid colliding with local dev (8000/5173/5432/6379).
+# - Supply real secrets via an operator-managed deployment env file (NEVER commit).
+# - Do NOT run `docker compose up` against this file without explicit deployment prep.
+
+name: agentos-deploy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-agentos-deploy}-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agentos_db}
+      POSTGRES_USER: ${POSTGRES_USER:-agentos_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment env}
+    volumes:
+      - agentos_deploy_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agentos_user} -d ${POSTGRES_DB:-agentos_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - agentos-deploy-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-agentos-deploy}-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - agentos_deploy_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - agentos-deploy-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ${COMPOSE_PROJECT_NAME:-agentos-deploy}-backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_NAME: ${APP_NAME:-AgentOS}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:18080}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agentos_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment env}@postgres:5432/${POSTGRES_DB:-agentos_db}
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_PERSIST_DIRECTORY: /app/data/chroma_db
+      LOGIN_RATE_LIMIT_BACKEND: ${LOGIN_RATE_LIMIT_BACKEND:-redis}
+      LOGIN_RATE_LIMIT_FAIL_CLOSED: ${LOGIN_RATE_LIMIT_FAIL_CLOSED:-true}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      OPENROUTER_ENABLED: ${OPENROUTER_ENABLED:-false}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - agentos_deploy_chroma_data:/app/data/chroma_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - agentos-deploy-net
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: ${COMPOSE_PROJECT_NAME:-agentos-deploy}-worker
+    restart: unless-stopped
+    command: ["celery", "-A", "backend.services.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-agentos_user}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment env}@postgres:5432/${POSTGRES_DB:-agentos_db}
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_PERSIST_DIRECTORY: /app/data/chroma_db
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash}
+      OPENROUTER_ENABLED: ${OPENROUTER_ENABLED:-false}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+    volumes:
+      - agentos_deploy_chroma_data:/app/data/chroma_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A backend.services.celery_app:celery_app inspect ping -t 10 | grep -q OK"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 45s
+    networks:
+      - agentos-deploy-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-agentos-deploy}-frontend
+    restart: unless-stopped
+    ports:
+      - "${AGENTOS_HTTP_PORT:-18080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - agentos-deploy-net
+
+volumes:
+  agentos_deploy_postgres_data:
+  agentos_deploy_redis_data:
+  agentos_deploy_chroma_data:
+
+networks:
+  agentos-deploy-net:
+    driver: bridge

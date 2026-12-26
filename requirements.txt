@@ -1,0 +1,37 @@
+# AgentOS – Python Dependencies
+# Core dependencies are introduced gradually by phase.
+
+# --- Phase 1: Backend & Orchestration Foundation ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+python-dotenv>=1.0.1
+langgraph>=0.2.0
+langgraph-checkpoint-postgres>=3.3.0,<4.0.0
+langchain-core>=0.3.0
+langchain-openai>=0.3.0
+langchain-google-genai>=2.0.0
+langchain-openrouter>=0.3.1
+ddgs>=7.0.0
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.2.0
+psycopg-pool>=3.2.0
+alembic>=1.13.0
+chromadb>=0.5.0
+sentence-transformers>=3.0.0
+
+# --- Phase 9: Background Jobs (Redis + Celery) ---
+redis>=5.2.0
+celery>=5.4.0
+
+# --- Phase 10.11.6: Authentication Foundation ---
+pwdlib[argon2]>=0.4.0
+
+# --- Future Phases (uncomment when introduced) ---
+# Phase 2+: Additional AI Model Providers
+# langchain-anthropic>=0.2.0
+
+# Testing
+# pytest>=8.3.0
+# httpx>=0.27.0

@@ -1,0 +1,35 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend artifacts (built separately in frontend/Dockerfile)
+frontend/
+
+# Local runtime state & backups
+data/
+backups/
+*.db
+*.sqlite
+*.dump
+*.log
+
+# Tests & docs not required at runtime
+tests/
+*.md
+spec.md
+
+# Git & IDE
+.git/
+.gitignore
+.vscode/
+.idea/
