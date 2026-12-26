@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="AgentOS Authentication and Security Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060b18"/>
+      <stop offset="100%" stop-color="#0c1529"/>
+    </linearGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/>
+    </marker>
+    <style>
+      .t { font: 700 22px system-ui, Segoe UI, sans-serif; fill: #f8fafc; }
+      .s { font: 400 13px system-ui, Segoe UI, sans-serif; fill: #94a3b8; }
+      .l { font: 700 14.5px system-ui, Segoe UI, sans-serif; fill: #f1f5f9; }
+      .d { font: 400 11.5px system-ui, Segoe UI, sans-serif; fill: #cbd5e1; }
+      .m { font: 500 10.5px ui-monospace, Menlo, monospace; fill: #67e8f9; }
+      .flow { stroke-dasharray: 8 6; animation: dash 1.6s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -28; } }
+    </style>
+  </defs>
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect x="16" y="16" width="1168" height="288" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="48" y="58" class="t">Authentication, RBAC &amp; Defense-in-Depth Security</text>
+  <text x="48" y="80" class="s">Fail-closed across every layer · Zero tokens stored in browser localStorage</text>
+
+  <rect x="44" y="124" width="184" height="114" rx="12" fill="#172554" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="136" y="158" text-anchor="middle" class="l">1. Login + Rate Limit</text>
+  <text x="136" y="180" text-anchor="middle" class="m">POST /api/auth/login</text>
+  <text x="136" y="198" text-anchor="middle" class="d">5 fails / 15 min (IP+email)</text>
+  <text x="136" y="216" text-anchor="middle" class="d">Argon2id verification</text>
+
+  <rect x="272" y="124" width="184" height="114" rx="12" fill="#0f172a" stroke="#06b6d4" stroke-width="1.8"/>
+  <text x="364" y="158" text-anchor="middle" class="l">2. Session Cookie</text>
+  <text x="364" y="180" text-anchor="middle" class="m">agentos_session</text>
+  <text x="364" y="198" text-anchor="middle" class="d">HttpOnly · SameSite=Lax</text>
+  <text x="364" y="216" text-anchor="middle" class="d">SHA-256 hash in PG</text>
+
+  <rect x="500" y="124" width="192" height="114" rx="12" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.8"/>
+  <text x="596" y="158" text-anchor="middle" class="l">3. CSRF &amp; Headers</text>
+  <text x="596" y="180" text-anchor="middle" class="d">Strict Origin / Referer</text>
+  <text x="596" y="198" text-anchor="middle" class="d">no-store on /api/auth/</text>
+  <text x="596" y="216" text-anchor="middle" class="d">DENY · nosniff · HSTS</text>
+
+  <rect x="736" y="124" width="192" height="114" rx="12" fill="#172554" stroke="#a78bfa" stroke-width="1.8"/>
+  <text x="832" y="158" text-anchor="middle" class="l">4. Role &amp; Ownership</text>
+  <text x="832" y="180" text-anchor="middle" class="m">user | approver | admin</text>
+  <text x="832" y="198" text-anchor="middle" class="d">owner_id checked in DB</text>
+  <text x="832" y="216" text-anchor="middle" class="d">NULL-owner → HTTP 404</text>
+
+  <rect x="972" y="124" width="184" height="114" rx="12" fill="#064e3b" fill-opacity="0.6" stroke="#34d399" stroke-width="1.8"/>
+  <text x="1064" y="158" text-anchor="middle" class="l">5. Protected APIs</text>
+  <text x="1064" y="180" text-anchor="middle" class="d">Tasks · Approvals</text>
+  <text x="1064" y="198" text-anchor="middle" class="d">Conversations · Agents</text>
+  <text x="1064" y="216" text-anchor="middle" class="d">ChromaDB tenant filter</text>
+
+  <path d="M228,181 L268,181" fill="none" stroke="#38bdf8" stroke-width="2.4" class="flow" marker-end="url(#arr)"/>
+  <path d="M456,181 L496,181" fill="none" stroke="#38bdf8" stroke-width="2.4" class="flow" marker-end="url(#arr)"/>
+  <path d="M692,181 L732,181" fill="none" stroke="#38bdf8" stroke-width="2.4" class="flow" marker-end="url(#arr)"/>
+  <path d="M928,181 L968,181" fill="none" stroke="#38bdf8" stroke-width="2.4" class="flow" marker-end="url(#arr)"/>
+
+  <text x="600" y="276" text-anchor="middle" class="s">AUTH_DEV_BYPASS forbidden outside APP_ENV=development · Redis rate limiter fails closed with HTTP 503</text>
+</svg>

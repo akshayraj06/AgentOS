@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="AgentOS Multi-Agent Orchestration Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060b18"/>
+      <stop offset="100%" stop-color="#0c1529"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c1d95" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0e7490" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#060b18" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrowCyan" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowViolet" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#a78bfa"/>
+    </marker>
+    <style>
+      .title { font: 700 22px system-ui, -apple-system, Segoe UI, sans-serif; fill: #f8fafc; }
+      .sub { font: 400 13px system-ui, -apple-system, Segoe UI, sans-serif; fill: #94a3b8; }
+      .label { font: 700 15px system-ui, -apple-system, Segoe UI, sans-serif; fill: #f1f5f9; }
+      .desc { font: 400 11.5px system-ui, -apple-system, Segoe UI, sans-serif; fill: #cbd5e1; }
+      .mono { font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #67e8f9; }
+      .flow { stroke-dasharray: 8 6; animation: dash 1.6s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -28; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="540" rx="18" fill="url(#bg)"/>
+  <circle cx="600" cy="270" r="240" fill="url(#coreGlow)"/>
+  <rect x="16" y="16" width="1168" height="508" rx="14" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="48" y="60" class="title">Multi-Agent Supervisor Orchestration (LangGraph)</text>
+  <text x="48" y="82" class="sub">Coordinated state-graph workflow with bounded timeouts, tool calling, and optional HITL pause</text>
+
+  <!-- Flow lines -->
+  <path d="M170,270 L460,270" fill="none" stroke="#22d3ee" stroke-width="2.5" class="flow" marker-end="url(#arrowCyan)"/>
+  <path d="M520,210 C420,160 360,150 320,150" fill="none" stroke="#38bdf8" stroke-width="2.2" class="flow" marker-end="url(#arrowCyan)"/>
+  <path d="M680,210 C780,160 840,150 880,150" fill="none" stroke="#a78bfa" stroke-width="2.2" class="flow" marker-end="url(#arrowViolet)"/>
+  <path d="M520,330 C420,380 360,395 320,395" fill="none" stroke="#22d3ee" stroke-width="2.2" class="flow" marker-end="url(#arrowCyan)"/>
+  <path d="M680,330 C780,380 840,395 880,395" fill="none" stroke="#a78bfa" stroke-width="2.2" class="flow" marker-end="url(#arrowViolet)"/>
+  <path d="M740,270 L1010,270" fill="none" stroke="#22d3ee" stroke-width="2.5" class="flow" marker-end="url(#arrowCyan)"/>
+
+  <!-- User Query Node -->
+  <rect x="44" y="228" width="128" height="84" rx="12" fill="url(#cyanGrad)" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="108" y="264" text-anchor="middle" class="label">User Query</text>
+  <text x="108" y="286" text-anchor="middle" class="desc">POST /api/tasks/</text>
+  <text x="108" y="301" text-anchor="middle" class="mono">supervisor</text>
+
+  <!-- Central Supervisor Core -->
+  <rect x="466" y="200" width="268" height="140" rx="18" fill="url(#violetGrad)" stroke="#8b5cf6" stroke-width="2.2"/>
+  <text x="600" y="242" text-anchor="middle" class="label" font-size="18">Supervisor Agent</text>
+  <text x="600" y="268" text-anchor="middle" class="desc">LangGraph StateGraph Orchestrator</text>
+  <text x="600" y="290" text-anchor="middle" class="mono">memory_retrieve → agents → memory_save</text>
+  <text x="600" y="314" text-anchor="middle" class="desc">Gemini primary + OpenRouter fallback</text>
+
+  <!-- Research Agent -->
+  <rect x="130" y="106" width="192" height="92" rx="12" fill="url(#blueGrad)" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="226" y="138" text-anchor="middle" class="label">1. Research Agent</text>
+  <text x="226" y="160" text-anchor="middle" class="desc">Gathers verified context</text>
+  <text x="226" y="179" text-anchor="middle" class="mono">web_search tool (bounded)</text>
+
+  <!-- Analysis Agent -->
+  <rect x="878" y="106" width="192" height="92" rx="12" fill="url(#violetGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="974" y="138" text-anchor="middle" class="label">2. Analysis Agent</text>
+  <text x="974" y="160" text-anchor="middle" class="desc">Synthesizes patterns,</text>
+  <text x="974" y="179" text-anchor="middle" class="desc">insights &amp; key findings</text>
+
+  <!-- Writer Agent -->
+  <rect x="130" y="348" width="192" height="92" rx="12" fill="url(#cyanGrad)" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="226" y="380" text-anchor="middle" class="label">3. Writer Agent</text>
+  <text x="226" y="402" text-anchor="middle" class="desc">Produces structured</text>
+  <text x="226" y="421" text-anchor="middle" class="desc">reports &amp; summaries</text>
+
+  <!-- Reviewer Agent -->
+  <rect x="878" y="348" width="192" height="92" rx="12" fill="url(#violetGrad)" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="974" y="380" text-anchor="middle" class="label">4. Reviewer Agent</text>
+  <text x="974" y="402" text-anchor="middle" class="desc">Evaluates quality &amp;</text>
+  <text x="974" y="421" text-anchor="middle" class="desc">approval readiness</text>
+
+  <!-- Output / HITL -->
+  <rect x="1014" y="228" width="142" height="84" rx="12" fill="url(#blueGrad)" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="1085" y="261" text-anchor="middle" class="label">HITL / Output</text>
+  <text x="1085" y="282" text-anchor="middle" class="mono">awaiting_approval</text>
+  <text x="1085" y="299" text-anchor="middle" class="desc">or completed</text>
+
+  <text x="600" y="492" text-anchor="middle" class="sub">Workflow deadline: 240s · Retry backoff on 503/504 · Sticky fallback on quota 429</text>
+</svg>
